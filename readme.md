@@ -4,3 +4,4 @@ some code has been commented-out: after the latest updates (https://github.com/s
 they became not compilable.
    
  
+IDE CLI verification cases (KSS-89): see CLI_CASES.md.
