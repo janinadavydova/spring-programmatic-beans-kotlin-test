@@ -71,7 +71,7 @@ The other anchors are relative to `src/main/kotlin/com/mytests/spring/kotlinDSL/
 | S17 | Pass | | Run on 2026-12-11 with `ide 1.4.29-nightly` on a copy of `c7da345`: after the move, `TestConstructorInjectionTests.kt:14:16: warning: Could not autowire.` |
 | S18 | Pass | | `No diagnostics found.` on the suspend function; the control gives `ScheduledArgumentControl.kt:13:8: warning: @Scheduled methods must not take any arguments` |
 | S19 | Refused | KAIVS-211 | "The position is outside a class" |
-| S20 | Fail | KAIVS-206 | 15 warnings `Could not autowire. No beans of ... type found`; lines 48-50 are also IDEA-385860 |
+| S20 | Fail | KAIVS-206 | 23 warnings `Could not autowire. No beans of ... type found`, one for each `@Autowired` field; lines 48-50 are also IDEA-385860 |
 | S21 | Fail | IDEA-363471 | `No diagnostics found.` IntelliJ IDEA has no such inspection yet; the parameter resolves to `constPathController` |
 | Control | Fail | KAIVS-206 | `No beans match` |
 
