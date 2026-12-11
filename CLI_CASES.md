@@ -1,7 +1,7 @@
 # IDE CLI cases (KSS-89)
 
 These cases check what `ide` reports about the programmatic bean registrations of this project.
-The expected answer of each case comes from the running context, in `CliCasesRuntimeTests`, `TestConstructorInjectionTests` and `SpringProgrammaticBeansKotlinTestApplicationTests`, not from `ide`.
+The expected answer of each case comes from the running context, in `CliCasesRuntimeTests`, `InspectionSamplesRuntimeTests`, `TestConstructorInjectionTests` and `SpringProgrammaticBeansKotlinTestApplicationTests`, not from `ide`.
 The verification suite of the IDE CLI runs the same cases from `idecli/verification/cases` in the monorepo, on the fixture archive of `e0c83df`.
 
 Run the expected answers:
@@ -41,6 +41,11 @@ ide warmup --path .
 | S19 | IDEA-376674 | `ide spring bean --location src/test/kotlin/com/mytests/spring/kotlinDSL/SpringProgrammaticBeansKotlinTestApplicationTests.kt:19:foo1` | test `SpringProgrammaticBeansKotlinTestApplicationTests.kt:19` `@Autowired private lateinit var foo1: Foo1` | The property is an injection point; the test context fills it |
 | S20 | Found beside IDEA-376674 | `ide diagnostics --warnings --file src/test/kotlin/com/mytests/spring/kotlinDSL/SpringProgrammaticBeansKotlinTestApplicationTests.kt` | the `@Autowired` fields of the same test class | No "Could not autowire": the test passes, so every field is injected |
 | S21 | IDEA-363471 | `ide diagnostics --warnings --file src/main/kotlin/com/mytests/spring/kotlinDSL/autowiredctor/AutowiredCtorService.kt` | `autowiredctor/AutowiredCtorService.kt:9` `@Service class AutowiredCtorService @Autowired constructor(...)` | A hint that `@Autowired` on the only constructor is redundant; the bean gets its dependency at runtime. S12 is the test constructor that needs it |
+| S25 | IDEA-382831 | `ide diagnostics --warnings --file src/main/kotlin/com/mytests/spring/kotlinDSL/inspections/ScheduledSchedulerSamples.kt` | `inspections/ScheduledSchedulerSamples.kt:22` `@Scheduled(..., scheduler = "nonExistentScheduler")`; control line 30 `scheduler = "sampleTaskScheduler"` | "Cannot resolve bean 'nonExistentScheduler'"; nothing on the control. With its profile, the context fails. |
+| S26 | IDEA-388931 | `ide diagnostics --warnings --file src/main/kotlin/com/mytests/spring/kotlinDSL/inspections/CacheResolverSamples.kt` | `inspections/CacheResolverSamples.kt:24` `cacheResolver = "sampleCacheManager"`; control line 28 `cacheResolver = "sampleCacheResolver"` | "Bean must be of 'org.springframework.cache.interceptor.CacheResolver' type"; nothing on the control |
+| S27 | IDEA-388935 | `ide diagnostics --warnings --file src/main/kotlin/com/mytests/spring/kotlinDSL/inspections/CacheablePrivateSamples.kt` | `inspections/CacheablePrivateSamples.kt:11` `@Cacheable` on `private fun hidden()`; control line 15, a public function | "Caching annotations should be defined on public methods"; nothing on the control |
+| S28 | IDEA-388938 | `ide diagnostics --warnings --file src/main/kotlin/com/mytests/spring/kotlinDSL/inspections/DependsOnSamples.kt` | `inspections/DependsOnSamples.kt:11` `@DependsOn("nonExistentBean")`; control line 16 `@DependsOn("constPathController")` | "Cannot resolve bean 'nonExistentBean'"; nothing on the control. With its profile, the context fails. |
+| S29 | IDEA-389045 | `ide diagnostics --warnings --file src/main/kotlin/com/mytests/spring/kotlinDSL/inspections/LookupSamples.kt` | `inspections/LookupSamples.kt:11` `@Lookup("constPathController") abstract fun wrongType(): PlacedBeanA`; control line 15 returns `ConstPathController` | "Bean must be of 'com.mytests.spring.placedscan.PlacedBeanA' type"; nothing on the control. `wrongType()` throws a `ClassCastException`. |
 | Control | IDEA-379047 | `ide spring beans --name foo1` | `MyBeanRegistrar.kt:13` `registerBean<Foo1>(name = "foo1")` | One bean `foo1`. IDEA marks this form "ok". |
 
 An anchor that starts with `src/` is relative to the project root.
@@ -73,6 +78,11 @@ The other anchors are relative to `src/main/kotlin/com/mytests/spring/kotlinDSL/
 | S19 | Refused | KAIVS-211 | "The position is outside a class" |
 | S20 | Fail | KAIVS-206 | 23 warnings `Could not autowire. No beans of ... type found`, one for each `@Autowired` field; lines 48-50 are also IDEA-385860 |
 | S21 | Fail | IDEA-363471 | `No diagnostics found.` IntelliJ IDEA has no such inspection yet; the parameter resolves to `constPathController` |
+| S25 | Pass | | `ScheduledSchedulerSamples.kt:22:48: warning: Cannot resolve bean 'nonExistentScheduler'`; nothing on the control. IDEA-382831 is In Progress, but this inheritor already works on Kotlin. |
+| S26 | Pass | | `CacheResolverSamples.kt:24:52: warning: Bean must be of 'org.springframework.cache.interceptor.CacheResolver' type`; nothing on the control |
+| S27 | Pass | | `CacheablePrivateSamples.kt:11:4: warning: Caching annotations should be defined on public methods`, and `12:16: warning: Methods annotated with '@Cacheable' must be overridable`; nothing on the control |
+| S28 | Pass | | `DependsOnSamples.kt:11:11: warning: Cannot resolve bean 'nonExistentBean'`; nothing on the control |
+| S29 | Pass | | `LookupSamples.kt:11:12: warning: Bean must be of 'com.mytests.spring.placedscan.PlacedBeanA' type`; nothing on the control |
 | Control | Fail | KAIVS-206 | `No beans match` |
 
 **Common cause:** the Spring model of the CLI holds no bean that a `BeanRegistrar` or a `BeanRegistrarDsl` registers (KAIVS-206).
