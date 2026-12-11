@@ -1,6 +1,7 @@
 package com.mytests.spring.kotlinDSL
 
 import com.mytests.spring.kotlinDSL.constpath.ConstPathController
+import com.mytests.spring.kotlinDSL.scheduling.SuspendScheduledJobs
 import com.mytests.spring.kotlinDSL.transitive.BusinessFoo
 import com.mytests.spring.kotlinDSL.transitive.CoreBar
 import com.mytests.spring.kotlinDSL.transitive.CoreBeans
@@ -81,5 +82,12 @@ class CliCasesRuntimeTests {
         val handler = mapping.handlerMethods.entries.single { "/api/pets" in it.key.patternValues }.value
         assertEquals(ConstPathController::class.java, handler.beanType)
         assertEquals("pets", handler.method.name)
+    }
+
+    // S18, IDEA-385168: the context starts with a suspending @Scheduled function; the control with an argument stays out under its profile
+    @Test
+    fun suspendScheduledFunctionIsAcceptedAndTheControlIsInactive() {
+        assertEquals(listOf("suspendScheduledJobs"), context.getBeanNamesForType(SuspendScheduledJobs::class.java).toList())
+        assertTrue(!context.containsBean("scheduledArgumentControl"))
     }
 }
