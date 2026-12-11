@@ -1,5 +1,6 @@
 package com.mytests.spring.kotlinDSL
 
+import com.mytests.spring.kotlinDSL.autowiredctor.AutowiredCtorService
 import com.mytests.spring.kotlinDSL.constpath.ConstPathController
 import com.mytests.spring.kotlinDSL.scheduling.SuspendScheduledJobs
 import com.mytests.spring.kotlinDSL.transitive.BusinessFoo
@@ -89,5 +90,11 @@ class CliCasesRuntimeTests {
     fun suspendScheduledFunctionIsAcceptedAndTheControlIsInactive() {
         assertEquals(listOf("suspendScheduledJobs"), context.getBeanNamesForType(SuspendScheduledJobs::class.java).toList())
         assertTrue(!context.containsBean("scheduledArgumentControl"))
+    }
+
+    // S21, IDEA-363471: a Kotlin bean with @Autowired on its only constructor gets its dependency
+    @Test
+    fun autowiredConstructorServiceIsInTheContext() {
+        assertEquals(listOf("autowiredCtorService"), context.getBeanNamesForType(AutowiredCtorService::class.java).toList())
     }
 }

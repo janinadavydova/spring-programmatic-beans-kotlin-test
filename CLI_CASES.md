@@ -38,6 +38,9 @@ ide warmup --path .
 | S16 | IDEA-386556 | `ide spring bean --location src/main/kotlin/com/mytests/spring/kotlinDSL/AutowireAllFieldController.kt:52:zxcv5_List` | `AutowireAllFieldController.kt:52` `lateinit var zxcv5_List: List<Zxcv5>` | One candidate `zxcv5List` at `NewBeanRegistrar.kt:42`, on one line |
 | S17 | IDEA-359137 | `ide move-file --file src/main/kotlin/com/mytests/spring/kotlinDSL/constpath/ConstPathController.kt --to src/main/kotlin/com/mytests/outside`, then `ide diagnostics --warnings --file src/test/kotlin/com/mytests/spring/kotlinDSL/TestConstructorInjectionTests.kt` | the same parameter as S11 | After the move, "Could not autowire" on line 14. No scan covers `com.mytests.outside`. |
 | S18 | IDEA-385168 | `ide diagnostics --warnings --file src/main/kotlin/com/mytests/spring/kotlinDSL/scheduling/SuspendScheduledJobs.kt` | `scheduling/SuspendScheduledJobs.kt:16` `@Scheduled suspend fun refresh()`; control `scheduling/ScheduledArgumentControl.kt:13` `@Scheduled fun refresh(reason: String)` | No "@Scheduled methods must not take any arguments" on the suspend function; the control reports it. The context starts with the suspend job. |
+| S19 | IDEA-376674 | `ide spring bean --location src/test/kotlin/com/mytests/spring/kotlinDSL/SpringProgrammaticBeansKotlinTestApplicationTests.kt:19:foo1` | test `SpringProgrammaticBeansKotlinTestApplicationTests.kt:19` `@Autowired private lateinit var foo1: Foo1` | The property is an injection point; the test context fills it |
+| S20 | Found beside IDEA-376674 | `ide diagnostics --warnings --file src/test/kotlin/com/mytests/spring/kotlinDSL/SpringProgrammaticBeansKotlinTestApplicationTests.kt` | the `@Autowired` fields of the same test class | No "Could not autowire": the test passes, so every field is injected |
+| S21 | IDEA-363471 | `ide diagnostics --warnings --file src/main/kotlin/com/mytests/spring/kotlinDSL/autowiredctor/AutowiredCtorService.kt` | `autowiredctor/AutowiredCtorService.kt:9` `@Service class AutowiredCtorService @Autowired constructor(...)` | A hint that `@Autowired` on the only constructor is redundant; the bean gets its dependency at runtime. S12 is the test constructor that needs it |
 | Control | IDEA-379047 | `ide spring beans --name foo1` | `MyBeanRegistrar.kt:13` `registerBean<Foo1>(name = "foo1")` | One bean `foo1`. IDEA marks this form "ok". |
 
 An anchor that starts with `src/` is relative to the project root.
@@ -67,6 +70,9 @@ The other anchors are relative to `src/main/kotlin/com/mytests/spring/kotlinDSL/
 | S16 | Refused | KAIVS-211 | "The position is outside a class" |
 | S17 | Pass | | Run on 2026-12-11 with `ide 1.4.29-nightly` on a copy of `c7da345`: after the move, `TestConstructorInjectionTests.kt:14:16: warning: Could not autowire.` |
 | S18 | Pass | | `No diagnostics found.` on the suspend function; the control gives `ScheduledArgumentControl.kt:13:8: warning: @Scheduled methods must not take any arguments` |
+| S19 | Refused | KAIVS-211 | "The position is outside a class" |
+| S20 | Fail | KAIVS-206 | 15 warnings `Could not autowire. No beans of ... type found`; lines 48-50 are also IDEA-385860 |
+| S21 | Fail | IDEA-363471 | `No diagnostics found.` IntelliJ IDEA has no such inspection yet; the parameter resolves to `constPathController` |
 | Control | Fail | KAIVS-206 | `No beans match` |
 
 **Common cause:** the Spring model of the CLI holds no bean that a `BeanRegistrar` or a `BeanRegistrarDsl` registers (KAIVS-206).
